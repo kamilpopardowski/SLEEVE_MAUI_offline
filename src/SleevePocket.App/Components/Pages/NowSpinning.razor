@@ -1,0 +1,41 @@
+@page "/now-spinning"
+@inject ListeningService ListeningService
+@inject NavigationManager Navigation
+
+<PageTitle>Now Spinning</PageTitle>
+
+@if (_session is null)
+{
+    <div class="no-session">
+        <p>Nothing playing right now.</p>
+        <a href="">Browse your collection</a>
+    </div>
+}
+else
+{
+    <div class="now-spinning">
+        <p class="now-spinning-label">NOW SPINNING</p>
+        <p class="now-spinning-artist">@_session.Artist</p>
+        <p class="now-spinning-title">@_session.Title</p>
+        <p class="now-spinning-time">Started @_session.StartedAtUtc.ToLocalTime().ToString("h:mm tt")</p>
+        <button class="btn-finish" @onclick="FinishListening">FINISHED</button>
+    </div>
+}
+
+@code {
+    private SessionView? _session;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _session = await ListeningService.GetActiveSessionViewAsync();
+    }
+
+    private async Task FinishListening()
+    {
+        if (_session is null)
+            return;
+
+        await ListeningService.FinishSessionAsync(_session.SessionId);
+        Navigation.NavigateTo("");
+    }
+}

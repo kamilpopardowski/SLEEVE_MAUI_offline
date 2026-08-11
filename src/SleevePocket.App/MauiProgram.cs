@@ -26,6 +26,7 @@ public static class MauiProgram
         var dbPath = Path.Combine(FileSystem.AppDataDirectory, "sleeve.db");
         builder.Services.AddSingleton(new SleeveDatabase(dbPath));
         builder.Services.AddSingleton<CollectionService>();
+        builder.Services.AddSingleton<ListeningService>();
 
         var app = builder.Build();
 

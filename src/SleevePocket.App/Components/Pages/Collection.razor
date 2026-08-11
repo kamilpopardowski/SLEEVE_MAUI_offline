@@ -1,11 +1,21 @@
 @page "/"
 @inject CollectionService CollectionService
+@inject ListeningService ListeningService
+@inject NavigationManager Navigation
 
 <PageTitle>Collection</PageTitle>
 
 <div class="collection-header">
     <h1>COLLECTION</h1>
 </div>
+
+@if (_activeSession is not null)
+{
+    <a class="now-playing-banner" href="now-spinning">
+        <span class="now-playing-label">NOW SPINNING</span>
+        <span class="now-playing-album">@_activeSession.Artist — @_activeSession.Title</span>
+    </a>
+}
 
 @if (_albums is null)
 {
@@ -21,9 +31,16 @@ else
         @foreach (var album in _albums)
         {
             <li class="album-item">
-                <span class="album-artist">@album.Artist</span>
-                <span class="album-title">@album.Title</span>
-                <span class="album-meta">@album.Year · @album.Format</span>
+                <div class="album-info">
+                    <span class="album-artist">@album.Artist</span>
+                    <span class="album-title">@album.Title</span>
+                    <span class="album-meta">@album.Year · @album.Format</span>
+                </div>
+                <button class="btn-spin"
+                        disabled="@(_activeSession is not null)"
+                        @onclick="() => StartListening(album.Id)">
+                    SPIN THIS
+                </button>
             </li>
         }
     </ul>
@@ -31,9 +48,20 @@ else
 
 @code {
     private List<Album>? _albums;
+    private SessionView? _activeSession;
 
     protected override async Task OnInitializedAsync()
     {
         _albums = await CollectionService.GetAlbumsAsync();
+        _activeSession = await ListeningService.GetActiveSessionViewAsync();
+    }
+
+    private async Task StartListening(Guid albumId)
+    {
+        if (_activeSession is not null)
+            return;
+
+        await ListeningService.StartSessionAsync(albumId);
+        Navigation.NavigateTo("now-spinning");
     }
 }
