@@ -1,0 +1,39 @@
+@page "/"
+@inject CollectionService CollectionService
+
+<PageTitle>Collection</PageTitle>
+
+<div class="collection-header">
+    <h1>COLLECTION</h1>
+</div>
+
+@if (_albums is null)
+{
+    <p class="loading">Loading…</p>
+}
+else if (_albums.Count == 0)
+{
+    <p class="empty">No albums yet.</p>
+}
+else
+{
+    <ul class="album-list">
+        @foreach (var album in _albums)
+        {
+            <li class="album-item">
+                <span class="album-artist">@album.Artist</span>
+                <span class="album-title">@album.Title</span>
+                <span class="album-meta">@album.Year · @album.Format</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Album>? _albums;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _albums = await CollectionService.GetAlbumsAsync();
+    }
+}
