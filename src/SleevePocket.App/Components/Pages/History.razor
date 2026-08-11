@@ -1,0 +1,45 @@
+@page "/history"
+@inject ListeningService ListeningService
+
+<PageTitle>History</PageTitle>
+
+<div class="history-header">
+    <h1>HISTORY</h1>
+</div>
+
+@if (_sessions is null)
+{
+    <p class="loading">Loading…</p>
+}
+else if (_sessions.Count == 0)
+{
+    <p class="empty">No listening sessions yet.</p>
+}
+else
+{
+    <ul class="session-list">
+        @foreach (var session in _sessions)
+        {
+            <li class="session-item">
+                <span class="session-artist">@session.Artist</span>
+                <span class="session-title">@session.Title</span>
+                <span class="session-time">
+                    @session.StartedAtUtc.ToLocalTime().ToString("MMM d · h:mm tt")
+                    @if (session.FinishedAtUtc.HasValue)
+                    {
+                        <text> – @session.FinishedAtUtc.Value.ToLocalTime().ToString("h:mm tt")</text>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<SessionView>? _sessions;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sessions = await ListeningService.GetCompletedSessionsAsync();
+    }
+}
